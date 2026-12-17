@@ -79,7 +79,7 @@ $db = new \SQLite3(admin_apikey_db_path());
 $db->enableExceptions(true);
 $db->busyTimeout(1500);
 
-$ip    = audit_ip_from_request();
+$ip    = audit_ip_from_request() ?? '';
 $user  = $ctx['user'];
 $error = null;
 
