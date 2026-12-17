@@ -297,7 +297,7 @@ Locked from v3.4.0 T7. Deep-linking into a specific drawer means support docs ca
 
 ### 6.14 Why the PHP floor is 8.4
 
-Both runtime and CI require PHP >= 8.4 (`composer.json` `"php": ">=8.4"`). PHPUnit 13 requires >= 8.4.1, and the code now assumes 8.4+ semantics: `long2ip()` returns a non-`false` `string` (so the old `!== false` guards were dead) and `http_get_last_response_headers()` replaces the deprecated `$http_response_header`. Production serves subnetcalculator.app on lsphp 8.5, so CI runs the matrix on 8.4 (floor) and 8.5 (prod parity). Raised from the former 8.1-runtime / 8.2-CI split in the PHP 8.4 toolchain release (PHPUnit 11→13, PHPStan 2.1→2.4). The bundled PHP API client (`clients/php/`) keeps its own 7.4+ fallback — it is a standalone consumer library, independent of the app's runtime floor.
+Both runtime and CI require PHP >= 8.4 (`composer.json` `"php": ">=8.4"`). PHPUnit 13 requires >= 8.4.1, and the code now assumes 8.4+ semantics: `long2ip()` returns a non-`false` `string` (so the old `!== false` guards were dead) and `http_get_last_response_headers()` replaces the deprecated `$http_response_header`. Production serves subnetcalculator.app on lsphp 8.5, so CI runs the matrix on 8.4 (floor) and 8.5 (prod parity). Raised from the former 8.1-runtime / 8.2-CI split in the PHP 8.4 toolchain release (PHPUnit 11→13, PHPStan 2.1→2.4). The bundled PHP API client (`clients/php/`) was also raised to 8.4+ — its `$http_response_header` fallback was dropped for `http_get_last_response_headers()`, so consumers still on PHP 7.4–8.3 should pin an earlier copy of the client.
 
 ### 6.15 Why CodeRabbit reviews even though we run multiple linters
 
