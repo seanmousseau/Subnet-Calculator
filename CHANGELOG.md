@@ -12,8 +12,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PHP floor raised to 8.4** (from the previous 8.1-runtime / 8.2-CI split).
   Dev toolchain bumped to PHPUnit 13 (requires PHP >= 8.4.1) and PHPStan 2.4;
   the CI matrix now runs PHP 8.4 and 8.5 (production serves on PHP 8.5). Shared
-  hosts on PHP 8.1–8.3 are no longer a supported target. The bundled PHP API
-  client (`clients/php/`) keeps its own PHP 7.4+ fallback.
+  hosts on PHP 8.1–8.3 are no longer a supported target.
+- **Bundled PHP API client (`clients/php/`) floor raised to 8.4.** Dropped its
+  `$http_response_header` fallback in favour of `http_get_last_response_headers()`
+  (available since PHP 8.4), removing a PHP 8.4+ deprecation warning. Consumers
+  on PHP 7.4–8.3 should pin an earlier copy of the client.
+- SQLite row reads now go through `coerce_int()` / `coerce_string()` boundary
+  accessors (`functions-util.php`) instead of scattered `(int)`/`(string)` casts,
+  tightening type safety at the DB boundary. No behaviour change.
 
 ### Security
 
