@@ -294,9 +294,9 @@ Locked from v3.4.0 T7. Deep-linking into a specific drawer means support docs ca
 
 `title` is mouse-only and unstyled. `help_bubble()` emits an icon with `tabindex="0" role="button" aria-label="Help"` and the existing `:focus-within` CSS reveals a styled tooltip on keyboard focus without any JS. Inherits a11y from v2.5.0.
 
-### 6.14 Why we keep PHP 8.1 runtime support but require 8.2+ in CI
+### 6.14 Why the PHP floor is 8.4
 
-Dev tools (PHPUnit 11, PHPStan 2) need 8.2+. App runtime code uses only 8.1-compatible syntax. Shared hosts on 8.1 can still install; PRs are validated against 8.2/8.3/8.4. Drop 8.1 runtime support when we adopt readonly classes or other 8.2+ syntax.
+Both runtime and CI require PHP >= 8.4 (`composer.json` `"php": ">=8.4"`). PHPUnit 13 requires >= 8.4.1, and the code now assumes 8.4+ semantics: `long2ip()` returns a non-`false` `string` (so the old `!== false` guards were dead) and `http_get_last_response_headers()` replaces the deprecated `$http_response_header`. Production serves subnetcalculator.app on lsphp 8.5, so CI runs the matrix on 8.4 (floor) and 8.5 (prod parity). Raised from the former 8.1-runtime / 8.2-CI split in the PHP 8.4 toolchain release (PHPUnit 11→13, PHPStan 2.1→2.4). The bundled PHP API client (`clients/php/`) keeps its own 7.4+ fallback — it is a standalone consumer library, independent of the app's runtime floor.
 
 ### 6.15 Why CodeRabbit reviews even though we run multiple linters
 

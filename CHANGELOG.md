@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **PHP floor raised to 8.4** (from the previous 8.1-runtime / 8.2-CI split).
+  Dev toolchain bumped to PHPUnit 13 (requires PHP >= 8.4.1) and PHPStan 2.4;
+  the CI matrix now runs PHP 8.4 and 8.5 (production serves on PHP 8.5). Shared
+  hosts on PHP 8.1–8.3 are no longer a supported target. The bundled PHP API
+  client (`clients/php/`) keeps its own PHP 7.4+ fallback.
+
+### Security
+
+- Resolved 5 CodeQL code-scanning alerts: history-link navigation is restricted
+  to `http(s)` URLs (DOM-XSS hardening) and least-privilege `permissions:` blocks
+  were added to the PHP, Playwright, and Semgrep CI workflows.
+
+### Fixed
+
+- Removed dead code surfaced by PHP 8.4 semantics and PHPStan 2.4 (obsolete
+  `long2ip() !== false` / `is_string()` guards, a redundant `is_array()` check in
+  the API-key rate-limit handler, and a redundant `?? 'unknown'` in the admin
+  wizard). No behaviour change.
+
 ## [3.9.2] - 2026-12-16
 
 **Security patch.** Closes an admin-console authentication bypass. Upgrade

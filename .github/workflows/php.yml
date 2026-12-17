@@ -16,9 +16,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # PHP 8.1 omitted: app runtime supports it but PHPUnit 11 + PHPStan 2
-        # (dev dependencies) both require PHP >= 8.2.
-        php: ['8.2', '8.3', '8.4']
+        # Floor is PHP 8.4 (composer "php": ">=8.4"): PHPUnit 13 requires
+        # >= 8.4.1 and long2ip()/http_get_last_response_headers() behaviour
+        # assumes 8.4+. 8.5 is included for parity with production, which
+        # serves subnetcalculator.app on lsphp 8.5.
+        php: ['8.4', '8.5']
 
     steps:
       - uses: actions/checkout@v7

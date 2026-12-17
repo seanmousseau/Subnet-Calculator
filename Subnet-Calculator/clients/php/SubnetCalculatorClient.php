@@ -306,7 +306,9 @@ class SubnetCalculatorClient
             throw new \RuntimeException("Request to $url failed");
         }
 
-        // PHP 8.5+ provides http_get_last_response_headers(); fall back to $http_response_header on older PHP
+        // PHP 8.4+ provides http_get_last_response_headers(); fall back to
+        // $http_response_header on older PHP so the client stays usable by
+        // PHP 7.4+ API consumers (the fallback is deprecated on 8.4+).
         $responseHeaders = function_exists('http_get_last_response_headers')
             ? (http_get_last_response_headers() ?? [])
             : $http_response_header;

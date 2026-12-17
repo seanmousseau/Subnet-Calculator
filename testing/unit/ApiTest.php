@@ -67,9 +67,7 @@ class ApiTest extends TestCase
         ]);
         $raw  = file_get_contents(self::$base . ltrim($path, '/'), false, $ctx);
         $status = 0;
-        $response_headers = function_exists('http_get_last_response_headers')
-            ? (http_get_last_response_headers() ?? [])
-            : (isset($http_response_header) && is_array($http_response_header) ? $http_response_header : []);
+        $response_headers = http_get_last_response_headers() ?? [];
         if (is_array($response_headers) && $response_headers !== []) {
             preg_match('/HTTP\/\S+\s+(\d+)/', $response_headers[0] ?? '', $m);
             $status = isset($m[1]) ? (int)$m[1] : 0;
@@ -93,9 +91,7 @@ class ApiTest extends TestCase
         ]);
         $raw  = file_get_contents(self::$base . ltrim($path, '/'), false, $ctx);
         $status = 0;
-        $response_headers = function_exists('http_get_last_response_headers')
-            ? (http_get_last_response_headers() ?? [])
-            : (isset($http_response_header) && is_array($http_response_header) ? $http_response_header : []);
+        $response_headers = http_get_last_response_headers() ?? [];
         if (is_array($response_headers) && $response_headers !== []) {
             preg_match('/HTTP\/\S+\s+(\d+)/', $response_headers[0] ?? '', $m);
             $status = isset($m[1]) ? (int)$m[1] : 0;

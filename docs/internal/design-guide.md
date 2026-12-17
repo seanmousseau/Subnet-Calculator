@@ -35,7 +35,7 @@ Implication: any new tool with non-trivial input must support `?tool=<slug>&...`
 
 ### 4. Operator self-host first
 
-The audience runs LAMP shared hosts. Drop-in tarball install on PHP 8.1+. No required external services. Cloudflare, Turnstile, etc. are all optional.
+The audience runs LAMP shared hosts. Drop-in tarball install on PHP 8.4+. No required external services. Cloudflare, Turnstile, etc. are all optional.
 
 Implication: don't add hard runtime deps. If a feature needs a JS library, it ships in `assets/vendor/` with SRI hashes. If it needs a PHP extension beyond GMP and pdo_sqlite, it's optional and degrades gracefully.
 

@@ -135,7 +135,7 @@ function admin_wizard_write(string $user, string $passwordHash): array
     $info = $passwordHash !== '' ? password_get_info($passwordHash) : ['algoName' => 'unknown'];
     if (
         $passwordHash === ''
-        || ($info['algoName'] ?? 'unknown') !== 'bcrypt'
+        || $info['algoName'] !== 'bcrypt'
     ) {
         return [
             'ok'      => false,
