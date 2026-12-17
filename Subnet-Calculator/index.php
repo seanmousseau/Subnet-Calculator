@@ -59,7 +59,7 @@ require __DIR__ . '/includes/functions-diff.php';
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
-header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
 if ($frame_ancestors === "'none'") {
     header('X-Frame-Options: DENY');
 } elseif ($frame_ancestors === "'self'") {
