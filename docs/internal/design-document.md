@@ -2,7 +2,7 @@
 
 **Status:** Living document. Update at the end of any release or major change.
 **Current version:** v3.9.1
-**Last updated:** 2026-05-22
+**Last updated:** 2026-12-16
 **Authoritative for:** Architecture, design decisions, code methodology, invariants, and the "why" behind every load-bearing choice.
 
 This document is the single source of truth for understanding the app's structure and intent. The `README.md` is for users; `CLAUDE.md` is the agent quick-reference; `CHANGELOG.md` is the per-release log. **This file explains why the code looks the way it does.**
@@ -516,7 +516,7 @@ Or run `/release` to automate steps 1–7 and prompt for step 15.
 
 - **Origin:** OpenLiteSpeed at `root@192.168.80.23:/usr/local/lsws/vhosts/subnetcalculator.app/html/`
 - **CDN:** Cloudflare (zone purge via API on every release)
-- **Dev:** `root@192.168.80.15:/opt/container_data/dev.seanmousseau.com/html/testing/sc/`
+- **Dev:** `root@192.168.80.28:/opt/container_data/dev.seanmousseau.com/html/testing/sc/` (CT `komodo-dev`; connect with `bao-ssh`, static SSH keys are rejected)
 
 ---
 

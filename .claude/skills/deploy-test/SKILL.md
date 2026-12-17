@@ -8,8 +8,8 @@ Deploy and test the Subnet Calculator on the dev server:
 
 1. Run the rsync deploy and copy the iframe fixture:
    ```
-   rsync -a --delete Subnet-Calculator/ root@192.168.80.15:/opt/container_data/dev.seanmousseau.com/html/claude/subnet-calculator/
-   scp testing/fixtures/iframe-test.html root@192.168.80.15:/opt/container_data/dev.seanmousseau.com/html/claude/subnet-calculator/
+   rsync -a --delete -e bao-ssh Subnet-Calculator/ root@192.168.80.28:/opt/container_data/dev.seanmousseau.com/html/claude/subnet-calculator/
+   rsync -a -e bao-ssh testing/fixtures/iframe-test.html root@192.168.80.28:/opt/container_data/dev.seanmousseau.com/html/claude/subnet-calculator/
    ```
 2. Run the Playwright browser test suite:
    ```
