@@ -10996,7 +10996,8 @@ async def test_v290_typography(page: Page) -> None:
 
 async def main() -> None:
     _needs_auth = bool(BASIC_USER and BASIC_PASS)
-    if not _needs_auth and "dev-direct.seanmousseau.com" in APP_URL:
+    from urllib.parse import urlparse as _urlparse
+    if not _needs_auth and _urlparse(APP_URL).hostname == "dev-direct.seanmousseau.com":
         print(f"{RED}ERROR: IPAM_BASIC_USER / IPAM_BASIC_PASS not set.{RST}")
         print("Run: bao-env secret/dev/claude-workspace -- python3 testing/scripts/playwright_test.py")
         sys.exit(1)

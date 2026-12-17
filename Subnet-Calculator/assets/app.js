@@ -1265,7 +1265,16 @@ if (window.self === window.top && 'serviceWorker' in navigator) {
             link.className = 'history-link';
             link.textContent = entry.label || entry.url;
             link.title = entry.url;
-            link.addEventListener('click', () => { window.location.assign(entry.url); });
+            link.addEventListener('click', () => {
+                // Only navigate to http(s) history URLs — a stored javascript:
+                // or data: URL would execute in-page (DOM XSS) otherwise.
+                try {
+                    const dest = new URL(entry.url, window.location.origin);
+                    if (dest.protocol === 'https:' || dest.protocol === 'http:') {
+                        window.location.assign(dest.href);
+                    }
+                } catch { /* ignore malformed history URL */ }
+            });
             const remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'history-remove';
