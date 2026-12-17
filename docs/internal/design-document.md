@@ -1,8 +1,8 @@
 # Subnet Calculator — Master Design Document
 
 **Status:** Living document. Update at the end of any release or major change.
-**Current version:** v3.9.2
-**Last updated:** 2026-12-16
+**Current version:** v3.10.0
+**Last updated:** 2026-12-17
 **Authoritative for:** Architecture, design decisions, code methodology, invariants, and the "why" behind every load-bearing choice.
 
 This document is the single source of truth for understanding the app's structure and intent. The `README.md` is for users; `CLAUDE.md` is the agent quick-reference; `CHANGELOG.md` is the per-release log. **This file explains why the code looks the way it does.**
@@ -137,7 +137,7 @@ docs/                           ← MkDocs Material (user-facing, GH Pages)
 docs/internal/                  ← internal specs + this design doc
 docs/superpowers/               ← per-release plans + living docs
 testing/
-  unit/                         ← PHPUnit 11 (785 tests / 1771 assertions @ v3.7.0)
+  unit/                         ← PHPUnit 13 (795 tests / 1791 assertions @ v3.10.0)
   scripts/playwright_test.py    ← ~2763 Playwright assertions
   snapshots/                    ← Pillow visual regression baselines
   fixtures/                     ← test fixtures incl. iframe-test.html
@@ -235,6 +235,7 @@ Default to none. Comments are only for non-obvious WHY: hidden constraints, subt
 | I21 | `:focus-visible` (not `:focus`) for focus rings | `app.css` | no sticky mouse-click outline (v3.7.0 T5) |
 | I22 | Each `_tools/<slug>.php` partial reads via existing template globals | `templates/_tools/*.php` | no new data flow introduced by T2 refactor |
 | I23 | A placeholder admin session (`user === ''`) is never authenticated or promoted | `functions-admin-auth.php`, `functions-admin-session.php`, `admin/totp-verify.php` | closes the v3.2.0 admin-login bypass (fixed v3.9.2) |
+| I24 | SQLite column reads go through `coerce_int()`/`coerce_string()`; every DB module `require_once`s `functions-util.php` | `functions-util.php`; `functions-apikeys/-audit/-admin-totp/-session.php` | `fetchArray()` values are `mixed`; the self-require keeps `bin/sc-audit-purge.php` and other entry points working even when they don't load `functions-util.php` first (v3.10.0) |
 
 When in doubt, search this table before changing the affected file.
 

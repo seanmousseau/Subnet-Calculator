@@ -166,6 +166,21 @@ $rows = $db->query("SELECT * FROM sessions WHERE id = '$session_id'");
 
 No user-controlled table or column names anywhere. If you're tempted, you're modelling something wrong.
 
+### Reading SQLite rows — coerce at the boundary
+
+`SQLite3Result::fetchArray()` returns `array<mixed>`, so a column read is `mixed` to PHPStan even when the schema guarantees the type. Narrow it with the boundary accessors in `functions-util.php` rather than a raw cast:
+
+```php
+// Good — narrows mixed, PHPStan-clean at level 9
+'id'   => coerce_int($row['id']),
+'name' => coerce_string($row['name']),
+
+// Avoid — (int)$mixed / (string)$mixed trips cast.int / cast.string
+'id'   => (int) $row['id'],
+```
+
+Any `includes/` module that calls `coerce_*` must `require_once __DIR__ . '/functions-util.php';` at the top (see invariant I24) — entry points like `bin/sc-audit-purge.php` don't all load `functions-util.php` first, and the unit-test bootstrap masks the gap. The untrusted-JSON boundary in `api/v1/handlers/` keeps its documented `(string)($body['x'] ?? '')` idiom instead (a single scoped PHPStan ignore).
+
 ### No silent fallbacks (design-document §4.6)
 
 If a feature can't run, surface it. Don't degrade silently:
