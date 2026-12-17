@@ -5,7 +5,7 @@ Playwright browser tests for Subnet Calculator.
 Runs against the deployed dev server using a local Chromium instance.
 
 Usage:
-    bash -c 'set -a; source ~/.claude/dev-secrets.env; set +a; python3 testing/scripts/playwright_test.py'
+    bao-env secret/dev/claude-workspace -- python3 testing/scripts/playwright_test.py
 """
 
 import asyncio
@@ -10942,7 +10942,7 @@ async def main() -> None:
     _needs_auth = bool(BASIC_USER and BASIC_PASS)
     if not _needs_auth and "dev-direct.seanmousseau.com" in APP_URL:
         print(f"{RED}ERROR: IPAM_BASIC_USER / IPAM_BASIC_PASS not set.{RST}")
-        print("Run: bash -c 'set -a; source ~/.claude/dev-secrets.env; set +a; python3 testing/scripts/playwright_test.py'")
+        print("Run: bao-env secret/dev/claude-workspace -- python3 testing/scripts/playwright_test.py")
         sys.exit(1)
 
     print(f"{BOLD}Subnet Calculator — Playwright browser tests{RST}")

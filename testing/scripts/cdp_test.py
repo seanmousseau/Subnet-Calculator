@@ -3,7 +3,7 @@
 CDP browser tests for Subnet Calculator.
 
 Usage:
-    bash -c 'set -a; source ~/.claude/dev-secrets.env; set +a; python3 testing/scripts/cdp_test.py'
+    bao-env secret/dev/claude-workspace -- python3 testing/scripts/cdp_test.py
 """
 
 import asyncio
@@ -1003,7 +1003,7 @@ async def test_splitter_shareable_url(tab: CDPSession) -> None:
 async def main() -> None:
     if not BASIC_USER or not BASIC_PASS:
         print(f"{RED}ERROR: IPAM_BASIC_USER / IPAM_BASIC_PASS not set.{RST}")
-        print("Run: bash -c 'set -a; source ~/.claude/dev-secrets.env; set +a; python3 testing/scripts/cdp_test.py'")
+        print("Run: bao-env secret/dev/claude-workspace -- python3 testing/scripts/cdp_test.py")
         sys.exit(1)
 
     print(f"{BOLD}Subnet Calculator — CDP browser tests{RST}")
