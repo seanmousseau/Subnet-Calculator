@@ -13,6 +13,6 @@ Deploy and test the Subnet Calculator on the dev server:
    ```
 2. Run the Playwright browser test suite:
    ```
-   bash -c 'set -a; source ~/.claude/dev-secrets.env; set +a; python3 testing/scripts/playwright_test.py'
+   bao-env secret/dev/claude-workspace -- python3 testing/scripts/playwright_test.py
    ```
 3. Report results: total pass/fail count and details of any failed assertions.
