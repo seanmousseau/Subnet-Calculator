@@ -81,7 +81,7 @@ $db->busyTimeout(1500);
 admin_session_db_init($db);
 audit_db_init($db);
 
-$ip = audit_ip_from_request();
+$ip = audit_ip_from_request() ?? '';
 $ua = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
 
 $h = static fn (string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');

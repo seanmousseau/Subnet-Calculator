@@ -19,7 +19,7 @@ Agent quick-reference for this repository. **Source of truth for "how this proje
 
 ## Hot invariants (must hold in working memory)
 
-Full list: [`docs/internal/design-document.md`](docs/internal/design-document.md) §5 (22 invariants). The ones you cannot afford to look up:
+Full list: [`docs/internal/design-document.md`](docs/internal/design-document.md) §5 (23 invariants). The ones you cannot afford to look up:
 
 1. **IPv4 arithmetic:** mask every bitwise op with `& 0xFFFFFFFF` — `ip2long` is signed on 64-bit.
 2. **IPv6 arithmetic:** GMP only. Subnet counts ≥ 2^63 return as the string `"2^N"`.

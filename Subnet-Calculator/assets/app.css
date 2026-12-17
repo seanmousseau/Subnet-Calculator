@@ -537,7 +537,7 @@
         }
         .share-shorten:hover { background: var(--color-border); color: var(--color-text); }
         .share-shorten:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-        .share-shorten:disabled { opacity: 0.6; cursor: progress; }
+        .share-shorten:disabled { opacity: 60%; cursor: progress; }
 
         /* Toast */
         .toast {
@@ -1523,6 +1523,7 @@
     letter-spacing: 0.06em;
     margin-right: 0.15rem;
 }
+
 @media (width <= 480px) {
     .tool-toolbar-group { width: 100%; }
     .tool-toolbar-group-label { display: block; width: 100%; margin-bottom: 0.2rem; }
@@ -1623,10 +1624,7 @@
 @media (width >= 1440px) {
     .js-enabled .tool-drawer {
         position: fixed;
-        top: 50%;
-        left: calc(50% + 420px);
-        right: auto;
-        bottom: auto;
+        inset: 50% auto auto calc(50% + 420px);
         width: 360px;
         max-height: 80vh;
         background: var(--color-surface);
@@ -1636,14 +1634,14 @@
         box-shadow: 0 12px 32px rgb(0 0 0 / 30%);
         overflow-y: auto;
         transform: translateY(-50%) translateX(20px);
-        opacity: 0;
+        opacity: 0%;
         pointer-events: none;
         transition: opacity 150ms ease, transform 150ms ease;
         z-index: 10;
     }
     .js-enabled .tool-drawer.open {
         transform: translateY(-50%) translateX(0);
-        opacity: 1;
+        opacity: 100%;
         pointer-events: auto;
     }
 }

@@ -7050,6 +7050,62 @@ async def test_admin_login_protected_pages_redirect_unauth(page: Page) -> None:
         )
 
 
+async def test_admin_placeholder_session_cannot_bypass_auth(page: Page) -> None:
+    section("v3.9.2 #342 admin placeholder session cannot bypass auth (TOTP-off path)")
+    # Regression for the v3.2.0 auth bypass: GET login.php mints a placeholder
+    # admin_sessions row (user='', totp_pending=1) just to carry the form CSRF
+    # token and sets the sc_admin_sid cookie. Pre-fix, GET totp-verify.php (with
+    # TOTP disabled) promoted that placeholder with no password check, and
+    # admin_session_require() then accepted the empty-user row — an authenticated
+    # admin with no credentials. The fix must refuse to promote/accept it.
+    import requests as _r
+    sess = _r.Session()
+    if BASIC_USER and BASIC_PASS:
+        sess.auth = (BASIC_USER, BASIC_PASS)
+    sess.verify = False
+
+    # Phase 1: GET login.php — mint the placeholder row + sc_admin_sid cookie.
+    get_resp = sess.get(APP_URL + "admin/login.php", timeout=10)
+    assert_eq("bypass: login.php GET status 200", get_resp.status_code, 200)
+    sid = sess.cookies.get("sc_admin_sid")
+    assert_true("bypass: login.php GET set sc_admin_sid cookie", bool(sid))
+
+    # Phase 2: GET totp-verify.php on the placeholder cookie. Pre-fix this
+    # promoted the row and 303'd to keys.php; post-fix it must bounce to
+    # login.php (TOTP off) — NEVER keys.php.
+    verify = sess.get(
+        APP_URL + "admin/totp-verify.php", timeout=10, allow_redirects=False
+    )
+    assert_eq("bypass: totp-verify.php GET status 303", verify.status_code, 303)
+    verify_loc = verify.headers.get("location", "") or verify.headers.get("Location", "")
+    assert_true(
+        "bypass: totp-verify.php bounces to login.php, not keys.php",
+        "login.php" in verify_loc and "keys.php" not in verify_loc,
+        f"got: {verify_loc!r}",
+    )
+
+    # Phase 3: the placeholder cookie must NOT authenticate a protected page.
+    # Expect a 303 redirect to login.php, never a 200 keys.php render.
+    keys = sess.get(
+        APP_URL + "admin/keys.php", timeout=10, allow_redirects=False
+    )
+    assert_eq("bypass: keys.php on placeholder cookie status 303", keys.status_code, 303)
+    keys_loc = keys.headers.get("location", "") or keys.headers.get("Location", "")
+    assert_true(
+        "bypass: keys.php redirects to login.php (no authenticated access)",
+        "login.php" in keys_loc,
+        f"got: {keys_loc!r}",
+    )
+
+    # And a followed GET must not land on an authenticated keys page.
+    keys_followed = sess.get(APP_URL + "admin/keys.php", timeout=10)
+    assert_true(
+        "bypass: followed keys.php does not render the authenticated API Keys page",
+        "API Keys" not in keys_followed.text,
+        "placeholder session reached the authenticated keys page",
+    )
+
+
 async def test_api_v1_admin_basic_auth_still_works(page: Page) -> None:
     section("v3.2.0 #342 /api/v1/admin/* keeps Basic Auth (boundary preserved)")
     # The API admin endpoints must continue to accept Basic Auth even after
@@ -11214,6 +11270,7 @@ async def main() -> None:
             await test_admin_login_success_redirects(page)
             await test_admin_login_failure_increments_rate_limit(page)
             await test_admin_login_protected_pages_redirect_unauth(page)
+            await test_admin_placeholder_session_cannot_bypass_auth(page)
             await test_api_v1_admin_basic_auth_still_works(page)
             # v3.2.0 #343 — logout button + user chip (after login tests
             # so a fresh session is available for the logout flow).

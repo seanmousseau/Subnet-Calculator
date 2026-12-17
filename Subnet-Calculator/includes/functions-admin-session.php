@@ -164,10 +164,15 @@ function admin_session_promote(\SQLite3 $db, string $sessionId): void
 {
     admin_session_db_init($db);
     $newCsrf = bin2hex(random_bytes(32));
+    // Defence in depth (#342 auth bypass): never promote a placeholder row.
+    // login.php's GET path mints an empty-user (user = '') row purely to
+    // carry the login form's CSRF token; only the password-verified success
+    // path writes a user-scoped row. Scoping the UPDATE to user != '' means
+    // a placeholder can never be flipped to a live (totp_pending = 0) session.
     $stmt = $db->prepare(
         'UPDATE admin_sessions
             SET totp_pending = 0, csrf = :csrf
-          WHERE session_id = :sid'
+          WHERE session_id = :sid AND user != \'\''
     );
     if ($stmt === false) {
         throw new \RuntimeException('Failed to prepare admin_sessions promote.');

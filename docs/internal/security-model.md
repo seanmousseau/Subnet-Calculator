@@ -1,6 +1,6 @@
 # Security Model
 
-**Last updated:** 2026-05-13 (app v3.7.0)
+**Last updated:** 2026-12-16 (app v3.9.2)
 **Audience:** Developer / future-agent reasoning about threats or reviewing security-sensitive changes.
 **Companion to:** `design-document.md` §11 (controls inventory).
 **Premise:** This document explains *what* we defend against and *why* — the controls in §11 explain *how*. Both must move together.
@@ -45,9 +45,9 @@ Every arrow is a trust boundary. Input crossing right-to-left is sanitised; inpu
 | T8 | DoS — VLSM list bomb | Submit a 100K-entry requirements list | Bounded by input parsing; PHP `memory_limit` is the last-resort cap | Medium. Consider explicit list-length cap in v3.8.0. |
 | T9 | DoS — PMTU payload bomb | `payload_size=2^31`, `fragment_count=…` | Hard caps: `payload_size ≤ 65535`, `fragment_count ≤ 4096` (invariant I19, added v3.6.3 after smoke test caught 39.6 MB response) | Negligible |
 | T10 | DoS — anonymous flood | Burst requests | Per-IP rate limit on anonymous; per-key limit on API users | Low. Cloudflare absorbs volumetric. |
-| T11 | IDOR — session leak | Guess another user's shareable-session URL | 16-hex-char random IDs (96 bits — invariant I20, widened from 8 chars in v3.6.4); sessions are write-once read-many | Low |
+| T11 | IDOR — session leak | Guess another user's shareable-session URL | 16-hex-char random IDs (64 bits — `random_bytes(8)` → `bin2hex()`); sessions are write-once read-many | Low |
 | T12 | API key theft | Exfiltrate a Bearer token | Keys stored hashed (Argon2id); never logged; rotation via admin console; per-key audit log | Medium (no expiry-by-default; consider in v3.8.0 API DX work) |
-| T13 | Admin compromise | Operator credential theft | TOTP required (no password-only); login rate-limited; audit log for every admin action | Low (relies on operator hygiene) |
+| T13 | Admin compromise | Operator credential theft | TOTP required (no password-only); login rate-limited; audit log for every admin action. v3.9.2 fix: placeholder empty-user admin sessions (`user === ''`) are never authenticated or promoted, closing a TOTP/login bypass present since v3.2.0 (invariant I23) | Low (relies on operator hygiene) |
 | T14 | Iframe clickjacking | Embed app in malicious frame | `X-Frame-Options: SAMEORIGIN`; iframe consumers use same-origin embedding | Negligible |
 | T15 | MITM | Network attacker intercepting traffic | HSTS with preload; Cloudflare TLS termination + origin TLS | Negligible (modern TLS) |
 | T16 | Supply chain — vendor JS | Compromised SheetJS in `assets/vendor/xlsx/` | SRI-verified `<script>` tag; defer-loaded; SheetJS pinned to 0.20.3 | Low. Audit on every SheetJS bump. |
@@ -107,7 +107,7 @@ These are out of scope, on purpose. Future work that changes the boundary should
 |---|---|---|
 | TOTP | RFC 6238 (HMAC-SHA1, 30s step) | Built-in (`hash_hmac`) per RFC implementation in `functions-admin-totp.php` |
 | API key hashing | Argon2id | `password_hash(..., PASSWORD_ARGON2ID)` |
-| Session ID generation | CSPRNG | `random_bytes(8)` → `bin2hex()` → 16-char hex |
+| Session ID generation | CSPRNG | `random_bytes(8)` → `bin2hex()` → 16-char hex (64 bits) |
 | ULA prefix generation (user-facing tool) | SHA-1 per RFC 4193 | Built-in (`sha1`) — RFC mandates SHA-1 here; not a security boundary |
 | SLAAC RFC 7217 stable interface IDs | F() = SHA-256 | `hash('sha256', ...)` |
 | TLS | Operator + Cloudflare | Not app's concern |

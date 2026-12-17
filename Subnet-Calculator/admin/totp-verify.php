@@ -30,14 +30,22 @@ if (admin_wizard_needed()) {
     exit;
 }
 if (!admin_totp_step_up_required()) {
-    // TOTP disabled — promote any pending session and bounce home.
+    // TOTP disabled. Resolve the cookie's row first: a password-verified row
+    // (user != '') may be promoted and sent home, but a missing row or an
+    // empty-user placeholder minted by login.php's GET must NEVER be promoted
+    // — that was the #342 auth bypass. Bounce those to login.php instead.
     $sid = (string)($_COOKIE[ADMIN_SESSION_COOKIE] ?? '');
-    if ($sid !== '') {
-        $db = new \SQLite3(admin_apikey_db_path());
-        $db->enableExceptions(true);
-        admin_session_promote($db, $sid);
+    $db  = new \SQLite3(admin_apikey_db_path());
+    $db->enableExceptions(true);
+    $db->busyTimeout(1500);
+    $row = $sid !== '' ? admin_session_check($db, $sid) : null;
+    if ($row === null || (string)$row['user'] === '') {
         $db->close();
+        header('Location: login.php', true, 303);
+        exit;
     }
+    admin_session_promote($db, $sid);
+    $db->close();
     header('Location: keys.php', true, 303);
     exit;
 }
@@ -71,7 +79,7 @@ $db = new \SQLite3(admin_apikey_db_path());
 $db->enableExceptions(true);
 $db->busyTimeout(1500);
 
-$ip    = audit_ip_from_request();
+$ip    = audit_ip_from_request() ?? '';
 $user  = $ctx['user'];
 $error = null;
 
@@ -88,6 +96,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $error = 'Form expired. Try again.';
         admin_audit_event('login.totp.fail', $user, ['reason' => 'csrf']);
     } elseif ($submittedCode !== '' && admin_totp_consume_attempt($user, $submittedCode)) {
+        // Only a password-verified row (non-empty user) may be promoted.
+        // admin_session_require() above already rejects empty-user placeholder
+        // rows, but re-assert the invariant at the promotion site so a valid
+        // TOTP code alone can never promote a placeholder (#342 auth bypass).
+        if ((string)$ctx['user'] === '') {
+            $db->close();
+            header('Location: login.php', true, 303);
+            exit;
+        }
         admin_session_promote($db, $ctx['session_id']);
         admin_auth_rate_limit_clear($db, $ip, $user);
         admin_state_set($db, 'last_totp_at', (string)time());
