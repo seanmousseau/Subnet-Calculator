@@ -1,7 +1,7 @@
 # Subnet Calculator — Master Design Document
 
 **Status:** Living document. Update at the end of any release or major change.
-**Current version:** v3.9.1
+**Current version:** v3.9.2
 **Last updated:** 2026-12-16
 **Authoritative for:** Architecture, design decisions, code methodology, invariants, and the "why" behind every load-bearing choice.
 
@@ -231,9 +231,10 @@ Default to none. Comments are only for non-obvious WHY: hidden constraints, subt
 | I17 | Boundary validates; pure functions trust | `request.php` + `api/v1/handlers/*.php` | avoids double-validation drift |
 | I18 | `cidrs_overlap` uses `min($px_a, $px_b)` for shared-prefix test | `functions-ipv4.php` / `-ipv6.php` | broader mask is the correct comparator (v3.6.2 P1 fix) |
 | I19 | PMTU `payload_size ≤ 65535`, `fragment_count ≤ 4096` | `functions-pmtu6.php` | DoS prevention (v3.6.3) |
-| I20 | Session IDs are 16 hex chars (not 8) | `functions-session.php` | entropy widening (v3.6.4) |
+| I20 | Session IDs are 16 hex chars (64 bits, `random_bytes(8)`) | `functions-session.php` | shareable-URL keyspace; pre-v3.6.4 8-char IDs were retired (v3.6.4) |
 | I21 | `:focus-visible` (not `:focus`) for focus rings | `app.css` | no sticky mouse-click outline (v3.7.0 T5) |
 | I22 | Each `_tools/<slug>.php` partial reads via existing template globals | `templates/_tools/*.php` | no new data flow introduced by T2 refactor |
+| I23 | A placeholder admin session (`user === ''`) is never authenticated or promoted | `functions-admin-auth.php`, `functions-admin-session.php`, `admin/totp-verify.php` | closes the v3.2.0 admin-login bypass (fixed v3.9.2) |
 
 When in doubt, search this table before changing the affected file.
 
@@ -537,7 +538,7 @@ Or run `/release` to automate steps 1–7 and prompt for step 15.
 - API boundary: each handler validates, emits `json_err(400, …)` on bad input.
 - `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` on every echoed user-controlled value (I12).
 - SQL: parameterised PDO throughout. No user-controlled table or column names anywhere.
-- Sessions: 16-hex-char IDs (I20), CSPRNG via `random_bytes()`.
+- Sessions: 16-hex-char IDs (64 bits, I20), CSPRNG via `random_bytes()`.
 - API keys: stored hashed; never logged.
 - TOTP for admin (RFC 6238); rate-limited login.
 

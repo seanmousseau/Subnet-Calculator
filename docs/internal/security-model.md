@@ -1,6 +1,6 @@
 # Security Model
 
-**Last updated:** 2026-12-16 (app v3.7.0)
+**Last updated:** 2026-12-16 (app v3.9.2)
 **Audience:** Developer / future-agent reasoning about threats or reviewing security-sensitive changes.
 **Companion to:** `design-document.md` §11 (controls inventory).
 **Premise:** This document explains *what* we defend against and *why* — the controls in §11 explain *how*. Both must move together.
@@ -47,7 +47,7 @@ Every arrow is a trust boundary. Input crossing right-to-left is sanitised; inpu
 | T10 | DoS — anonymous flood | Burst requests | Per-IP rate limit on anonymous; per-key limit on API users | Low. Cloudflare absorbs volumetric. |
 | T11 | IDOR — session leak | Guess another user's shareable-session URL | 16-hex-char random IDs (64 bits — `random_bytes(8)` → `bin2hex()`); sessions are write-once read-many | Low |
 | T12 | API key theft | Exfiltrate a Bearer token | Keys stored hashed (Argon2id); never logged; rotation via admin console; per-key audit log | Medium (no expiry-by-default; consider in v3.8.0 API DX work) |
-| T13 | Admin compromise | Operator credential theft | TOTP required (no password-only); login rate-limited; audit log for every admin action | Low (relies on operator hygiene) |
+| T13 | Admin compromise | Operator credential theft | TOTP required (no password-only); login rate-limited; audit log for every admin action. v3.9.2 fix: placeholder empty-user admin sessions (`user === ''`) are never authenticated or promoted, closing a TOTP/login bypass present since v3.2.0 (invariant I23) | Low (relies on operator hygiene) |
 | T14 | Iframe clickjacking | Embed app in malicious frame | `X-Frame-Options: SAMEORIGIN`; iframe consumers use same-origin embedding | Negligible |
 | T15 | MITM | Network attacker intercepting traffic | HSTS with preload; Cloudflare TLS termination + origin TLS | Negligible (modern TLS) |
 | T16 | Supply chain — vendor JS | Compromised SheetJS in `assets/vendor/xlsx/` | SRI-verified `<script>` tag; defer-loaded; SheetJS pinned to 0.20.3 | Low. Audit on every SheetJS bump. |
