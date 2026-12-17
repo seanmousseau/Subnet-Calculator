@@ -235,7 +235,7 @@ Default to none. Comments are only for non-obvious WHY: hidden constraints, subt
 | I21 | `:focus-visible` (not `:focus`) for focus rings | `app.css` | no sticky mouse-click outline (v3.7.0 T5) |
 | I22 | Each `_tools/<slug>.php` partial reads via existing template globals | `templates/_tools/*.php` | no new data flow introduced by T2 refactor |
 | I23 | A placeholder admin session (`user === ''`) is never authenticated or promoted | `functions-admin-auth.php`, `functions-admin-session.php`, `admin/totp-verify.php` | closes the v3.2.0 admin-login bypass (fixed v3.9.2) |
-| I24 | SQLite column reads go through `coerce_int()`/`coerce_string()`; every DB module `require_once`s `functions-util.php` | `functions-util.php`; `functions-apikeys/-audit/-admin-totp/-session.php` | `fetchArray()` values are `mixed`; the self-require keeps `bin/sc-audit-purge.php` and other entry points working even when they don't load `functions-util.php` first (v3.10.0) |
+| I24 | In the `coerce_*`-using DB modules, SQLite column reads go through `coerce_int()`/`coerce_string()`, and each such module `require_once`s `functions-util.php` | `functions-util.php`; `functions-apikeys/-audit/-admin-totp.php`, `functions-session.php` | `fetchArray()` values are `mixed`; the self-require keeps `bin/sc-audit-purge.php` and other entry points working even when they don't load `functions-util.php` first. `functions-admin-session.php` narrows its own reads with equivalent inline `is_numeric`/`is_string` guards instead, so it neither calls `coerce_*` nor requires `functions-util.php` (v3.10.0) |
 
 When in doubt, search this table before changing the affected file.
 
