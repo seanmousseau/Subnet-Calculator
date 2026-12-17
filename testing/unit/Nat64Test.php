@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,7 @@ final class Nat64Test extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider rfc6052Section24Vectors
-     */
+    #[DataProvider('rfc6052Section24Vectors')]
     public function testNat64EmbedRfc6052(
         string $v4,
         string $prefix,
@@ -55,9 +54,7 @@ final class Nat64Test extends TestCase
         $this->assertSame($expected, nat64_embed($v4, $prefix, $len));
     }
 
-    /**
-     * @dataProvider rfc6052Section24Vectors
-     */
+    #[DataProvider('rfc6052Section24Vectors')]
     public function testNat64ExtractRfc6052(
         string $v4,
         string $prefix,

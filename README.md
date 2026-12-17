@@ -85,7 +85,7 @@
 
 ## Requirements
 
-- PHP 8.2, 8.3, or 8.4 (PHP 8.1 still runs the app but dev tooling — PHPUnit 11, PHPStan 2 — requires 8.2+)
+- PHP 8.4 or newer (PHPUnit 13 requires PHP >= 8.4.1; CI runs 8.4 and 8.5, and production serves on PHP 8.5)
 - PHP GMP extension (for IPv6 — `php-gmp`)
 - PHP SQLite3 extension (for session persistence — `php-sqlite3`; optional)
 

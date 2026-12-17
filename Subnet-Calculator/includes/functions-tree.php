@@ -192,11 +192,9 @@ function tree_compute_gaps(string $parent, array $sorted_children): array
             // There is a gap from $cur to $child_net - 1.
             $gap_start = long2ip((int)$cur);
             $gap_end   = long2ip((int)($child_net - 1));
-            if (is_string($gap_start) && is_string($gap_end)) {
-                $gap_cidrs = range_to_cidrs($gap_start, $gap_end);
-                foreach (($gap_cidrs['cidrs'] ?? []) as $gc) {
-                    $gaps[] = $gc;
-                }
+            $gap_cidrs = range_to_cidrs($gap_start, $gap_end);
+            foreach (($gap_cidrs['cidrs'] ?? []) as $gc) {
+                $gaps[] = $gc;
             }
         }
 
@@ -210,11 +208,9 @@ function tree_compute_gaps(string $parent, array $sorted_children): array
     if ($cur <= $parent_broadcast) {
         $gap_start = long2ip((int)$cur);
         $gap_end   = long2ip((int)$parent_broadcast);
-        if (is_string($gap_start) && is_string($gap_end)) {
-            $gap_cidrs = range_to_cidrs($gap_start, $gap_end);
-            foreach (($gap_cidrs['cidrs'] ?? []) as $gc) {
-                $gaps[] = $gc;
-            }
+        $gap_cidrs = range_to_cidrs($gap_start, $gap_end);
+        foreach (($gap_cidrs['cidrs'] ?? []) as $gc) {
+            $gaps[] = $gc;
         }
     }
 
@@ -433,9 +429,6 @@ function tree_canonical_cidr(string $ip, int $px, string $family): string
         $mask = $px === 0 ? 0 : ((~0 << (32 - $px)) & 0xFFFFFFFF);
         $net  = $long & $mask;
         $canon = long2ip($net & 0xFFFFFFFF);
-        if (!is_string($canon)) {
-            throw new \InvalidArgumentException('tree_validate: long2ip failed.');
-        }
         return $canon . '/' . $px;
     }
 

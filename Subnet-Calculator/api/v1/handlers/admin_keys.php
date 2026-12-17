@@ -81,7 +81,7 @@ try {
         // The body must explicitly contain rate_limit_rpm — `{}` previously
         // collapsed to "clear the override" via `?? null`, which let a
         // malformed client silently wipe a per-key limit.
-        if (!is_array($body) || !array_key_exists('rate_limit_rpm', $body)) {
+        if (!array_key_exists('rate_limit_rpm', $body)) {
             json_err('Field "rate_limit_rpm" is required.', 400);
         }
         $rawRpm = $body['rate_limit_rpm'];

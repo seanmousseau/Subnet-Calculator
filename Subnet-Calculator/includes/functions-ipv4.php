@@ -8,7 +8,7 @@ function cidr_to_mask(int $cidr): string
 {
     $mask = $cidr === 0 ? 0 : (~0 << (32 - $cidr));
     $ip   = long2ip($mask);
-    return $ip !== false ? $ip : '0.0.0.0';
+    return $ip;
 }
 
 function mask_to_cidr(string $mask): int
@@ -59,7 +59,7 @@ function cidr_to_wildcard(int|string $cidr): string
     }
     $mask_long = $cidr === 0 ? 0 : (~0 << (32 - $cidr));
     $ip        = long2ip(~$mask_long & 0xFFFFFFFF);
-    return $ip !== false ? $ip : '0.0.0.0';
+    return $ip;
 }
 
 /**
