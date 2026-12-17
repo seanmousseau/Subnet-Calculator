@@ -30,7 +30,7 @@ Switch to the **IPv6** tab for IPv6 calculations, and to the **VLSM** tab to pla
 
 ## Requirements
 
-- PHP **8.1+** with the **GMP** extension (`php-gmp`)
+- PHP **8.4+** with the **GMP** extension (`php-gmp`)
 - **PHP `intl` extension** — enables locale-aware thousands-separator formatting (e.g. `1,234,567`). The app falls back to comma separators when unavailable, so this is optional but recommended.
 - A web server that supports `.htaccess` overrides (Apache 2.4+ or OpenLiteSpeed)
 - SQLite (bundled with PHP) — only required if sessions or API request logging are enabled
@@ -42,7 +42,7 @@ Switch to the **IPv6** tab for IPv6 calculations, and to the **VLSM** tab to pla
 Download the latest release tarball from the [GitHub releases page](https://github.com/seanmousseau/Subnet-Calculator/releases) and extract it into your web root:
 
 ```bash
-tar -xzf subnet-calculator-3.9.2.tar.gz -C /var/www/html/subnet-calculator/
+tar -xzf subnet-calculator-3.10.0.tar.gz -C /var/www/html/subnet-calculator/
 ```
 
 ### Option 2 — Docker

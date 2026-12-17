@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-17
+
+**Maintenance release.** Raises the supported PHP floor to 8.4, modernises the
+dev toolchain (PHPUnit 13, PHPStan 2.4), hardens CI and client-side security,
+and tightens database type-safety. No REST API or user-facing behaviour changes.
+
 ### Changed
 
 - **PHP floor raised to 8.4** (from the previous 8.1-runtime / 8.2-CI split).
@@ -20,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SQLite row reads now go through `coerce_int()` / `coerce_string()` boundary
   accessors (`functions-util.php`) instead of scattered `(int)`/`(string)` casts,
   tightening type safety at the DB boundary. No behaviour change.
+- CI/docs dependency bumps (`actions/checkout` 7, `actions/setup-python` 7,
+  `mkdocs-material`).
+- `CACHE_NAME` → `sc-v3.10.0`.
 
 ### Security
 

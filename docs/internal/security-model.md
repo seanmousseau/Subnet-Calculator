@@ -1,6 +1,6 @@
 # Security Model
 
-**Last updated:** 2026-12-16 (app v3.9.2)
+**Last updated:** 2026-12-17 (app v3.10.0)
 **Audience:** Developer / future-agent reasoning about threats or reviewing security-sensitive changes.
 **Companion to:** `design-document.md` §11 (controls inventory).
 **Premise:** This document explains *what* we defend against and *why* — the controls in §11 explain *how*. Both must move together.
@@ -56,6 +56,7 @@ Every arrow is a trust boundary. Input crossing right-to-left is sanitised; inpu
 | T19 | SSRF | Force the app to fetch attacker-chosen URLs | App's only outbound network call is Turnstile verify (fixed hostname) and DNS resolution for `resolve_ipv4_input` / `resolve_ipv6_input` (limited to PHP's `dns_get_record` against the operator's resolver) | Low |
 | T20 | Information disclosure — error messages | Stack traces leaking paths/config | `display_errors=0` in production; PHP error log is operator-only | Negligible |
 | T21 | Information disclosure — direct file access | Fetch `includes/config.php` or `data/*.sqlite` over HTTP | `.htaccess` blocks at every level (includes, templates, api/v1/helpers.php, data); separate test in Playwright suite | Negligible |
+| T22 | XSS — DOM-based | A stored history entry's URL navigated via `window.location.assign()` could carry a `javascript:` scheme | History links parse the URL and navigate only when the scheme is `http(s)` (`app.js`); CodeQL `js/xss-through-dom` resolved v3.10.0 | Negligible |
 
 ---
 

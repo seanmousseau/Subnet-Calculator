@@ -1,8 +1,8 @@
 # Subnet Calculator — Master Design Document
 
 **Status:** Living document. Update at the end of any release or major change.
-**Current version:** v3.9.2
-**Last updated:** 2026-12-16
+**Current version:** v3.10.0
+**Last updated:** 2026-12-17
 **Authoritative for:** Architecture, design decisions, code methodology, invariants, and the "why" behind every load-bearing choice.
 
 This document is the single source of truth for understanding the app's structure and intent. The `README.md` is for users; `CLAUDE.md` is the agent quick-reference; `CHANGELOG.md` is the per-release log. **This file explains why the code looks the way it does.**
@@ -137,7 +137,7 @@ docs/                           ← MkDocs Material (user-facing, GH Pages)
 docs/internal/                  ← internal specs + this design doc
 docs/superpowers/               ← per-release plans + living docs
 testing/
-  unit/                         ← PHPUnit 11 (785 tests / 1771 assertions @ v3.7.0)
+  unit/                         ← PHPUnit 13 (795 tests / 1791 assertions @ v3.10.0)
   scripts/playwright_test.py    ← ~2763 Playwright assertions
   snapshots/                    ← Pillow visual regression baselines
   fixtures/                     ← test fixtures incl. iframe-test.html
@@ -235,6 +235,7 @@ Default to none. Comments are only for non-obvious WHY: hidden constraints, subt
 | I21 | `:focus-visible` (not `:focus`) for focus rings | `app.css` | no sticky mouse-click outline (v3.7.0 T5) |
 | I22 | Each `_tools/<slug>.php` partial reads via existing template globals | `templates/_tools/*.php` | no new data flow introduced by T2 refactor |
 | I23 | A placeholder admin session (`user === ''`) is never authenticated or promoted | `functions-admin-auth.php`, `functions-admin-session.php`, `admin/totp-verify.php` | closes the v3.2.0 admin-login bypass (fixed v3.9.2) |
+| I24 | In the `coerce_*`-using DB modules, SQLite column reads go through `coerce_int()`/`coerce_string()`, and each such module `require_once`s `functions-util.php` | `functions-util.php`; `functions-apikeys/-audit/-admin-totp.php`, `functions-session.php` | `fetchArray()` values are `mixed`; the self-require keeps `bin/sc-audit-purge.php` and other entry points working even when they don't load `functions-util.php` first. `functions-admin-session.php` narrows its own reads with equivalent inline `is_numeric`/`is_string` guards instead, so it neither calls `coerce_*` nor requires `functions-util.php` (v3.10.0) |
 
 When in doubt, search this table before changing the affected file.
 
@@ -296,7 +297,7 @@ Locked from v3.4.0 T7. Deep-linking into a specific drawer means support docs ca
 
 ### 6.14 Why the PHP floor is 8.4
 
-Both runtime and CI require PHP >= 8.4 (`composer.json` `"php": ">=8.4"`). PHPUnit 13 requires >= 8.4.1, and the code now assumes 8.4+ semantics: `long2ip()` returns a non-`false` `string` (so the old `!== false` guards were dead) and `http_get_last_response_headers()` replaces the deprecated `$http_response_header`. Production serves subnetcalculator.app on lsphp 8.5, so CI runs the matrix on 8.4 (floor) and 8.5 (prod parity). Raised from the former 8.1-runtime / 8.2-CI split in the PHP 8.4 toolchain release (PHPUnit 11→13, PHPStan 2.1→2.4). The bundled PHP API client (`clients/php/`) keeps its own 7.4+ fallback — it is a standalone consumer library, independent of the app's runtime floor.
+Both runtime and CI require PHP >= 8.4 (`composer.json` `"php": ">=8.4"`). PHPUnit 13 requires >= 8.4.1, and the code now assumes 8.4+ semantics: `long2ip()` returns a non-`false` `string` (so the old `!== false` guards were dead) and `http_get_last_response_headers()` replaces the deprecated `$http_response_header`. Production serves subnetcalculator.app on lsphp 8.5, so CI runs the matrix on 8.4 (floor) and 8.5 (prod parity). Raised from the former 8.1-runtime / 8.2-CI split in the PHP 8.4 toolchain release (PHPUnit 11→13, PHPStan 2.1→2.4). The bundled PHP API client (`clients/php/`) was also raised to 8.4+ — its `$http_response_header` fallback was dropped for `http_get_last_response_headers()`, so consumers still on PHP 7.4–8.3 should pin an earlier copy of the client.
 
 ### 6.15 Why CodeRabbit reviews even though we run multiple linters
 
