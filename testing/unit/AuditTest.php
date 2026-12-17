@@ -25,10 +25,12 @@ class AuditTest extends TestCase
         // v3.1.0 strategy switch to 'inline' so the cases continue to exercise
         // that path regardless of the production default ('sampled').
         $GLOBALS['admin_audit_purge_strategy'] = 'inline';
+        $this->resetRequestGlobals();
     }
 
     protected function tearDown(): void
     {
+        $this->resetRequestGlobals();
         $this->db->close();
         // Reset the globals so retention/strategy tests do not bleed across cases.
         $GLOBALS['admin_audit_retention_days']    = AUDIT_RETENTION_DEFAULT_DAYS;
@@ -156,5 +158,33 @@ class AuditTest extends TestCase
         $rows = audit_list($this->db);
         $decoded = json_decode((string)$rows[0]['meta'], true);
         $this->assertSame(['truncated' => true], $decoded);
+    }
+
+    public function testInvalidRemoteAddrReturnsNull(): void
+    {
+        $_SERVER['REMOTE_ADDR'] = 'not-an-ip';
+        unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+        $this->assertNull(audit_ip_from_request());
+    }
+
+    public function testValidRemoteAddrIsReturned(): void
+    {
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.7';
+        unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+        $this->assertSame('10.0.0.7', audit_ip_from_request());
+    }
+
+    public function testTrustedXffFirstHopWinsOverRemoteAddr(): void
+    {
+        $GLOBALS['admin_audit_trust_xff'] = true;
+        $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '198.51.100.9, 10.0.0.1';
+        $this->assertSame('198.51.100.9', audit_ip_from_request());
+    }
+
+    protected function resetRequestGlobals(): void
+    {
+        unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $GLOBALS['admin_audit_trust_xff'] = false;
     }
 }

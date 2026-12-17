@@ -328,7 +328,5 @@ function audit_ip_from_request(): ?string
         }
     }
 
-    return $remote !== null && filter_var($remote, FILTER_VALIDATE_IP) !== false
-        ? $remote
-        : $remote; // pass-through unfiltered fallback (Unix socket, etc.)
+    return ($remote !== null && filter_var($remote, FILTER_VALIDATE_IP) !== false) ? $remote : null;
 }
