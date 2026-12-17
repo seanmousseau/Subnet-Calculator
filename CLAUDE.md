@@ -40,8 +40,8 @@ Full list: [`docs/internal/design-document.md`](docs/internal/design-document.md
 php -S localhost:8080 -t Subnet-Calculator/
 
 # Deploy to dev test instance for manual inspection
-rsync -a --delete Subnet-Calculator/ root@192.168.80.15:/opt/container_data/dev.seanmousseau.com/html/testing/sc/
-scp testing/fixtures/iframe-test.html root@192.168.80.15:/opt/container_data/dev.seanmousseau.com/html/testing/sc/
+rsync -a --delete -e bao-ssh Subnet-Calculator/ root@192.168.80.28:/opt/container_data/dev.seanmousseau.com/html/testing/sc/
+rsync -a -e bao-ssh testing/fixtures/iframe-test.html root@192.168.80.28:/opt/container_data/dev.seanmousseau.com/html/testing/sc/
 
 # Build a release tarball (admin/_test-drain.php is test-rig only — never ship it; #324)
 cp CHANGELOG.md Subnet-Calculator/CHANGELOG.md
