@@ -21,7 +21,7 @@ import websockets
 # Config
 # ---------------------------------------------------------------------------
 
-CHROME_HOST = "192.168.80.15"
+CHROME_HOST = "192.168.80.28"  # claude-chrome on komodo-dev (moved 2026-12-16)
 CHROME_PORT = 9224
 BASIC_USER  = os.environ.get("IPAM_BASIC_USER", "")
 BASIC_PASS  = os.environ.get("IPAM_BASIC_PASS", "")
