@@ -120,4 +120,34 @@ class AuditPurgeStrategyTest extends TestCase
         $this->assertSame('sampled', $admin_audit_purge_strategy);
         $this->assertSame(1.0, $admin_audit_purge_sample_rate);
     }
+
+    public function testCliRequireChainSelfLoadsCoerceHelpers(): void
+    {
+        // Regression (v3.9.x): bin/sc-audit-purge.php requires functions-audit.php
+        // WITHOUT functions-util.php, where audit_count()/audit_purge() now call
+        // coerce_int(). The unit bootstrap preloads functions-util.php, masking
+        // the gap, so only a fresh process catches a missing dependency. Mirror
+        // the CLI's exact require chain in a subprocess and confirm it runs.
+        $inc = var_export(dirname(__DIR__, 2) . '/Subnet-Calculator/includes/', true);
+        $script = "require {$inc}.'config.php';"
+            . " require_once {$inc}.'functions-apikeys.php';"
+            . " require_once {$inc}.'functions-admin-auth.php';"
+            . " require_once {$inc}.'functions-audit.php';"
+            . ' $d = new SQLite3(":memory:"); $d->enableExceptions(true); audit_db_init($d);'
+            . ' echo audit_count($d) === 0 ? "COUNT_OK" : "COUNT_BAD";';
+        // proc_open with an argv array — no shell, so nothing to inject.
+        $proc = proc_open(
+            [PHP_BINARY, '-r', $script],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        $this->assertIsResource($proc, 'could not spawn php subprocess');
+        $out = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($proc);
+
+        $this->assertStringNotContainsString('undefined function', $out, "CLI require chain fatal:\n$out");
+        $this->assertStringContainsString('COUNT_OK', $out, "CLI require chain did not complete:\n$out");
+    }
 }

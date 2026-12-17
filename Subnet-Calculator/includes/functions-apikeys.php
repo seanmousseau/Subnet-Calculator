@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+// coerce_int()/coerce_string() (functions-util.php) narrow SQLite row reads
+// here; load them so this module works from every entry point, not only those
+// that happen to require functions-util.php first (e.g. bin/sc-audit-purge.php).
+// phpcs:disable PSR1.Files.SideEffects -- dependency load for coerce_* helpers.
+require_once __DIR__ . '/functions-util.php';
+// phpcs:enable PSR1.Files.SideEffects
+
 // SQLite-backed API key management (v2.12.0, #297).
 //
 // Tokens are minted as `sk_live_` + 32 hex characters and stored only as a
