@@ -126,6 +126,31 @@ function format_number(int|float $n): string
     return \number_format($n, $decimals);
 }
 
+// ─── Boundary value coercion ─────────────────────────────────────────────────
+
+/**
+ * Coerce a trust-boundary value to int.
+ *
+ * SQLite columns read via SQLite3Result::fetchArray() are typed `mixed` by
+ * PHPStan even when the schema guarantees the type. This accessor narrows the
+ * value: scalars follow native `(int)` cast semantics, and a non-scalar
+ * (array, object, null) yields 0 instead of an unchecked cast — so callers read
+ * known-typed columns without an `(int) $mixed` cast that level 9 rejects.
+ */
+function coerce_int(mixed $value): int
+{
+    return is_scalar($value) ? (int) $value : 0;
+}
+
+/**
+ * Coerce a trust-boundary value to string. Scalars follow native `(string)`
+ * cast semantics; a non-scalar yields an empty string. See coerce_int().
+ */
+function coerce_string(mixed $value): string
+{
+    return is_scalar($value) ? (string) $value : '';
+}
+
 // ─── Help bubble ─────────────────────────────────────────────────────────────
 
 /**

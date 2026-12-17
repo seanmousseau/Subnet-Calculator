@@ -81,30 +81,14 @@ parameters:
           paths:
             - Subnet-Calculator/api/v1/handlers/
 
-        # api_body() returns array<string, mixed>; values from JSON are mixed by
-        # definition. Handlers cast to string/int at the boundary — this is the
-        # intended pattern for accepting user-supplied JSON fields.
+        # api_body() returns array<string, mixed>; values from untrusted JSON
+        # are mixed by definition. Handlers coerce to string/int at the boundary
+        # (typically `(string)($body['x'] ?? '')`) — the intended, idiomatic
+        # pattern for accepting user-supplied fields. (DB-row reads in includes/
+        # instead go through coerce_int()/coerce_string() in functions-util.php.)
         - message: '#^Cannot cast mixed to (string|int)\.$#'
           paths:
             - Subnet-Calculator/api/v1/handlers/
-
-        # SQLite trust boundary: SQLite3Result::fetchArray() returns
-        # array<mixed>, so reads of known-typed columns look mixed to PHPStan.
-        # Each field is cast to its declared column type right at the fetch —
-        # the DB analogue of the api/v1/handlers JSON-cast pattern above; the
-        # @return array{...} shapes on these functions document the real types.
-        - message: '#^Cannot cast mixed to (string|int)\.$#'
-          paths:
-            - Subnet-Calculator/includes/functions-apikeys.php
-            - Subnet-Calculator/includes/functions-audit.php
-            - Subnet-Calculator/includes/functions-admin-totp.php
-            - Subnet-Calculator/api/v1/helpers.php
-
-        # functions-session.php: the session `payload` column is TEXT, but
-        # PHPStan types the fetched value as mixed; json_decode() decodes the
-        # stored session string.
-        - message: '#^Parameter \#1 \$json of function json_decode expects string, mixed given\.$#'
-          path: Subnet-Calculator/includes/functions-session.php
 
         # Handlers pass validated body fields (mixed from JSON) to functions
         # expecting string. Values have been validated above the call sites.

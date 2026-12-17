@@ -107,7 +107,7 @@ function session_load(\SQLite3 $db, string $id): ?array
         return null;
     }
 
-    $payload = json_decode($row['payload'], true, 512, JSON_THROW_ON_ERROR);
+    $payload = json_decode(coerce_string($row['payload']), true, 512, JSON_THROW_ON_ERROR);
     return is_array($payload) ? $payload : null;
 }
 

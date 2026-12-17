@@ -65,7 +65,7 @@ function apikey_migrate_add_rate_limit(\SQLite3 $db): void
     }
     $hasColumn = false;
     while (($row = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
-        if ((string)($row['name'] ?? '') === 'rate_limit_rpm') {
+        if (coerce_string($row['name'] ?? '') === 'rate_limit_rpm') {
             $hasColumn = true;
             break;
         }
@@ -172,14 +172,14 @@ function apikey_verify(\SQLite3 $db, string $token): ?array
         return null;
     }
     while (($row = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
-        if (password_verify($token, (string)$row['token_hash'])) {
+        if (password_verify($token, coerce_string($row['token_hash']))) {
             return [
-                'id'             => (int)$row['id'],
-                'name'           => (string)$row['name'],
-                'prefix'         => (string)$row['prefix'],
-                'created_at'     => (int)$row['created_at'],
-                'last_used_at'   => $row['last_used_at'] !== null ? (int)$row['last_used_at'] : null,
-                'rate_limit_rpm' => $row['rate_limit_rpm'] !== null ? (int)$row['rate_limit_rpm'] : null,
+                'id'             => coerce_int($row['id']),
+                'name'           => coerce_string($row['name']),
+                'prefix'         => coerce_string($row['prefix']),
+                'created_at'     => coerce_int($row['created_at']),
+                'last_used_at'   => $row['last_used_at'] !== null ? coerce_int($row['last_used_at']) : null,
+                'rate_limit_rpm' => $row['rate_limit_rpm'] !== null ? coerce_int($row['rate_limit_rpm']) : null,
             ];
         }
     }
@@ -211,13 +211,13 @@ function apikey_list(\SQLite3 $db): array
     $rows = [];
     while (($r = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
         $rows[] = [
-            'id'             => (int)$r['id'],
-            'name'           => (string)$r['name'],
-            'prefix'         => (string)$r['prefix'],
-            'created_at'     => (int)$r['created_at'],
-            'last_used_at'   => $r['last_used_at']   !== null ? (int)$r['last_used_at']   : null,
-            'revoked_at'     => $r['revoked_at']     !== null ? (int)$r['revoked_at']     : null,
-            'rate_limit_rpm' => $r['rate_limit_rpm'] !== null ? (int)$r['rate_limit_rpm'] : null,
+            'id'             => coerce_int($r['id']),
+            'name'           => coerce_string($r['name']),
+            'prefix'         => coerce_string($r['prefix']),
+            'created_at'     => coerce_int($r['created_at']),
+            'last_used_at'   => $r['last_used_at']   !== null ? coerce_int($r['last_used_at'])   : null,
+            'revoked_at'     => $r['revoked_at']     !== null ? coerce_int($r['revoked_at'])     : null,
+            'rate_limit_rpm' => $r['rate_limit_rpm'] !== null ? coerce_int($r['rate_limit_rpm']) : null,
         ];
     }
     return $rows;

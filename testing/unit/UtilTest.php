@@ -123,4 +123,39 @@ class UtilTest extends TestCase
         $this->assertNotSame('65,534', $result, 'de locale should not produce en comma format');
         $GLOBALS['locale'] = 'en';
     }
+
+    // ── coerce_int ────────────────────────────────────────────────────────────
+
+    public function testCoerceIntScalars(): void
+    {
+        $this->assertSame(42, coerce_int(42));
+        $this->assertSame(42, coerce_int('42'));   // numeric string (SQLite affinity)
+        $this->assertSame(3, coerce_int(3.9));      // float truncates like (int)
+        $this->assertSame(1, coerce_int(true));
+        $this->assertSame(0, coerce_int(false));
+    }
+
+    public function testCoerceIntNonScalarYieldsZero(): void
+    {
+        $this->assertSame(0, coerce_int(null));
+        $this->assertSame(0, coerce_int([1, 2]));
+        $this->assertSame(0, coerce_int(new \stdClass()));
+    }
+
+    // ── coerce_string ─────────────────────────────────────────────────────────
+
+    public function testCoerceStringScalars(): void
+    {
+        $this->assertSame('hello', coerce_string('hello'));
+        $this->assertSame('42', coerce_string(42));
+        $this->assertSame('1', coerce_string(true));
+        $this->assertSame('', coerce_string(false));
+    }
+
+    public function testCoerceStringNonScalarYieldsEmpty(): void
+    {
+        $this->assertSame('', coerce_string(null));
+        $this->assertSame('', coerce_string(['a']));
+        $this->assertSame('', coerce_string(new \stdClass()));
+    }
 }
