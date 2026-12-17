@@ -7,10 +7,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.2] - 2026-12-16
+
+**Security patch.** Closes an admin-console authentication bypass. Upgrade
+promptly.
+
+### Security
+
+- **Admin authentication bypass fixed.** A placeholder admin session (one
+  with an empty user) could be treated as authenticated and promoted past the
+  TOTP step, bypassing admin login (present since v3.2.0). Placeholder
+  sessions are now never authenticated or promoted; real sessions are
+  unaffected.
+
+### Fixed
+
+- Audit log records a null IP when `REMOTE_ADDR` is missing or not a valid
+  IP address, instead of storing the invalid value.
+
+### Changed
+
+- Dev-only dependency updates (`npm audit fix`, `php_codesniffer`); no
+  runtime impact.
+- Fixed five Stylelint errors in `app.css` (no visual change).
+
 ### Removed
 
 - Obsolete `interest-cohort=()` entry from the `Permissions-Policy` header.
   Chrome no longer recognises it and logged a console warning on every page.
+
+### Documentation
+
+- Corrected the shareable-session ID width in the security docs: IDs are 16
+  hex characters (64 bits from `random_bytes(8)`), not 96 bits.
 
 ## [3.9.1] - 2026-05-22
 
