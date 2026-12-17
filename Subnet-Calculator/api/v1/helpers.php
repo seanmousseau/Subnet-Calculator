@@ -328,7 +328,7 @@ function api_rate_limit(string $key, int $charge = 1): void
         $cnt->bindValue(':w', $window, SQLITE3_INTEGER);
         $res   = $cnt->execute();
         $row   = ($res !== false) ? $res->fetchArray(SQLITE3_NUM) : false;
-        $count = is_array($row) ? (int)$row[0] : 0;
+        $count = is_array($row) ? coerce_int($row[0]) : 0;
         // Per RFC draft-ietf-httpapi-ratelimit-headers; remaining is computed
         // before the request is recorded (so the count includes the previous
         // requests but not this one yet — match standard semantics).

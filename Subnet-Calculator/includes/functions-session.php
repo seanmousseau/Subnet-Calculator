@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+// coerce_int()/coerce_string() (functions-util.php) narrow SQLite row reads
+// here; load them so this module works from every entry point, not only those
+// that happen to require functions-util.php first (e.g. bin/sc-audit-purge.php).
+// phpcs:disable PSR1.Files.SideEffects -- dependency load for coerce_* helpers.
+require_once __DIR__ . '/functions-util.php';
+// phpcs:enable PSR1.Files.SideEffects
+
 // ─── Session persistence (SQLite) ─────────────────────────────────────────────
 
 /**
@@ -107,7 +114,7 @@ function session_load(\SQLite3 $db, string $id): ?array
         return null;
     }
 
-    $payload = json_decode($row['payload'], true, 512, JSON_THROW_ON_ERROR);
+    $payload = json_decode(coerce_string($row['payload']), true, 512, JSON_THROW_ON_ERROR);
     return is_array($payload) ? $payload : null;
 }
 

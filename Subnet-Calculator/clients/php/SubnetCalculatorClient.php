@@ -6,7 +6,7 @@ namespace SubnetCalculator;
 
 /**
  * Subnet Calculator API client — zero dependencies, single file.
- * Generated from api/openapi.yaml.  Requires PHP 7.4+ and ext-json.
+ * Generated from api/openapi.yaml.  Requires PHP 8.4+ and ext-json.
  *
  * Usage:
  *   $client = new SubnetCalculatorClient('https://subnetcalculator.app/api/v1');
@@ -306,12 +306,9 @@ class SubnetCalculatorClient
             throw new \RuntimeException("Request to $url failed");
         }
 
-        // PHP 8.4+ provides http_get_last_response_headers(); fall back to
-        // $http_response_header on older PHP so the client stays usable by
-        // PHP 7.4+ API consumers (the fallback is deprecated on 8.4+).
-        $responseHeaders = function_exists('http_get_last_response_headers')
-            ? (http_get_last_response_headers() ?? [])
-            : $http_response_header;
+        // http_get_last_response_headers() (PHP 8.4+, the client's floor)
+        // replaces the deprecated $http_response_header.
+        $responseHeaders = http_get_last_response_headers() ?? [];
         $httpCode = 200;
         foreach ($responseHeaders as $header) {
             if (preg_match('#^HTTP/\S+ (\d{3})#', $header, $m)) {

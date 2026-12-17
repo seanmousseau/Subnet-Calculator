@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+// coerce_int()/coerce_string() (functions-util.php) narrow SQLite row reads
+// here; load them so this module works from every entry point, not only those
+// that happen to require functions-util.php first (e.g. bin/sc-audit-purge.php).
+// phpcs:disable PSR1.Files.SideEffects -- dependency load for coerce_* helpers.
+require_once __DIR__ . '/functions-util.php';
+// phpcs:enable PSR1.Files.SideEffects
+
 // Admin audit log (v3.0.0, #306).
 //
 // Persists a structured trail of security-relevant admin actions so an
@@ -188,13 +195,13 @@ function audit_list(\SQLite3 $db, int $limit = 50, int $offset = 0, ?string $act
     $rows = [];
     while (($r = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
         $rows[] = [
-            'id'        => (int)$r['id'],
-            'ts'        => (int)$r['ts'],
-            'actor'     => $r['actor']  !== null ? (string)$r['actor']  : null,
-            'ip'        => $r['ip']     !== null ? (string)$r['ip']     : null,
-            'action'    => (string)$r['action'],
-            'target_id' => $r['target_id'] !== null ? (int)$r['target_id'] : null,
-            'meta'      => $r['meta']   !== null ? (string)$r['meta']   : null,
+            'id'        => coerce_int($r['id']),
+            'ts'        => coerce_int($r['ts']),
+            'actor'     => $r['actor']  !== null ? coerce_string($r['actor'])  : null,
+            'ip'        => $r['ip']     !== null ? coerce_string($r['ip'])     : null,
+            'action'    => coerce_string($r['action']),
+            'target_id' => $r['target_id'] !== null ? coerce_int($r['target_id']) : null,
+            'meta'      => $r['meta']   !== null ? coerce_string($r['meta'])   : null,
         ];
     }
     return $rows;
@@ -226,7 +233,7 @@ function audit_count(\SQLite3 $db, ?string $actionPrefix = null): int
         throw new \RuntimeException('Failed to count admin_audit.');
     }
     $row = $res->fetchArray(SQLITE3_NUM);
-    return is_array($row) ? (int)$row[0] : 0;
+    return is_array($row) ? coerce_int($row[0]) : 0;
 }
 
 /**

@@ -10,7 +10,7 @@ Copy `clients/php/SubnetCalculatorClient.php` from the repository into your proj
 require 'SubnetCalculatorClient.php';
 ```
 
-Requires PHP 7.4+ and the `ext-json` extension (enabled by default in most PHP installations). Uses `curl` when available, with an automatic fallback to PHP stream contexts.
+Requires PHP 8.4+ and the `ext-json` extension (enabled by default in most PHP installations). Uses `curl` when available, with an automatic fallback to PHP stream contexts.
 
 ## Constructor
 

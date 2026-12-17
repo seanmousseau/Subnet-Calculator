@@ -2,6 +2,13 @@
 
 declare(strict_types=1);
 
+// coerce_int()/coerce_string() (functions-util.php) narrow SQLite row reads
+// here; load them so this module works from every entry point, not only those
+// that happen to require functions-util.php first (e.g. bin/sc-audit-purge.php).
+// phpcs:disable PSR1.Files.SideEffects -- dependency load for coerce_* helpers.
+require_once __DIR__ . '/functions-util.php';
+// phpcs:enable PSR1.Files.SideEffects
+
 // Admin TOTP / 2FA + recovery codes (v3.0.0, #313).
 //
 // Pure-PHP RFC 6238 (HOTP under the hood, RFC 4226). No new runtime
@@ -229,7 +236,7 @@ function admin_state_get(\SQLite3 $db, string $key): ?string
     if (!is_array($row) || !isset($row['value'])) {
         return null;
     }
-    return (string)$row['value'];
+    return coerce_string($row['value']);
 }
 
 function admin_state_set(\SQLite3 $db, string $key, string $value): void
@@ -326,7 +333,7 @@ function admin_recovery_verify_and_consume(\SQLite3 $db, string $submitted): ?in
         return null;
     }
     while (($r = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
-        if (password_verify($canonical, (string)$r['code_hash'])) {
+        if (password_verify($canonical, coerce_string($r['code_hash']))) {
             $upd = $db->prepare(
                 'UPDATE admin_recovery_codes SET used_at = :t, used_via_ip = :ip WHERE id = :id AND used_at IS NULL'
             );
@@ -336,12 +343,12 @@ function admin_recovery_verify_and_consume(\SQLite3 $db, string $submitted): ?in
             $ip = function_exists('audit_ip_from_request') ? audit_ip_from_request() : null;
             $upd->bindValue(':t', time(), SQLITE3_INTEGER);
             $upd->bindValue(':ip', $ip, $ip === null ? SQLITE3_NULL : SQLITE3_TEXT);
-            $upd->bindValue(':id', (int)$r['id'], SQLITE3_INTEGER);
+            $upd->bindValue(':id', coerce_int($r['id']), SQLITE3_INTEGER);
             $upd->execute();
             // Confirm the guarded UPDATE actually changed a row — concurrent
             // submits of the same code race here, and only one must succeed.
             if ($db->changes() > 0) {
-                return (int)$r['id'];
+                return coerce_int($r['id']);
             }
         }
     }
@@ -367,8 +374,8 @@ function admin_recovery_match(\SQLite3 $db, string $submitted): ?int
         return null;
     }
     while (($r = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
-        if (password_verify($canonical, (string)$r['code_hash'])) {
-            return (int)$r['id'];
+        if (password_verify($canonical, coerce_string($r['code_hash']))) {
+            return coerce_int($r['id']);
         }
     }
     return null;
@@ -386,7 +393,7 @@ function admin_recovery_unused_count(\SQLite3 $db): int
         return 0;
     }
     $row = $res->fetchArray(SQLITE3_NUM);
-    return is_array($row) ? (int)$row[0] : 0;
+    return is_array($row) ? coerce_int($row[0]) : 0;
 }
 
 /**
@@ -408,10 +415,10 @@ function admin_recovery_list(\SQLite3 $db): array
     }
     while (($r = $res->fetchArray(SQLITE3_ASSOC)) !== false) {
         $rows[] = [
-            'id'          => (int)$r['id'],
-            'created_at'  => (int)$r['created_at'],
-            'used_at'     => $r['used_at'] !== null ? (int)$r['used_at'] : null,
-            'used_via_ip' => $r['used_via_ip'] !== null ? (string)$r['used_via_ip'] : null,
+            'id'          => coerce_int($r['id']),
+            'created_at'  => coerce_int($r['created_at']),
+            'used_at'     => $r['used_at'] !== null ? coerce_int($r['used_at']) : null,
+            'used_via_ip' => $r['used_via_ip'] !== null ? coerce_string($r['used_via_ip']) : null,
         ];
     }
     return $rows;
