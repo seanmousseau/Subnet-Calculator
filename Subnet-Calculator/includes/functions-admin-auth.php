@@ -357,6 +357,14 @@ function admin_session_require(): array
         exit;
     }
 
+    // A row with an empty user is a login.php GET placeholder (it only
+    // carries the form CSRF token) and must NEVER authenticate — treat it
+    // exactly like "no session" (#342 auth bypass). This is the authoritative
+    // gate; the admin_session_promote() user != '' guard is defence in depth.
+    if ($row !== null && (string)$row['user'] === '') {
+        $row = null;
+    }
+
     if ($row === null) {
         // Drop the dead cookie so the browser stops sending it.
         $is_https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

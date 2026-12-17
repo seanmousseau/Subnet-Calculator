@@ -99,6 +99,28 @@ class AdminSessionTest extends TestCase
         $this->assertSame(0, (int)$row['totp_pending']);
     }
 
+    public function testPromoteRefusesPlaceholderSession(): void
+    {
+        // Placeholder minted by login.php GET: empty user, totp_pending=1.
+        $sess = admin_session_start($this->db, '', '127.0.0.1', 'phpunit', true);
+        admin_session_promote($this->db, $sess['session_id']);
+        $row = admin_session_check($this->db, $sess['session_id']);
+        // Either the row stays pending, or (preferred) it is rejected outright;
+        // what must NOT happen is a live (totp_pending=0) session with empty user.
+        $this->assertFalse($row !== null && $row['user'] === '' && (int)$row['totp_pending'] === 0);
+    }
+
+    public function testPromotePromotesRealPasswordVerifiedSession(): void
+    {
+        // The legit mid-login row: user set, totp_pending=1 (TOTP enabled).
+        $sess = admin_session_start($this->db, 'realadmin', '127.0.0.1', 'phpunit', true);
+        admin_session_promote($this->db, $sess['session_id']);
+        $row = admin_session_check($this->db, $sess['session_id']);
+        $this->assertNotNull($row);
+        $this->assertSame(0, (int)$row['totp_pending']);
+        $this->assertSame('realadmin', $row['user']);
+    }
+
     public function testRateLimitAfterThreeFailures(): void
     {
         // First two failures must NOT lock out (returns 0 wait seconds).
