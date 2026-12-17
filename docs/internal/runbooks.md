@@ -6,6 +6,7 @@
 
 Production targets:
 - **Origin:** OpenLiteSpeed at `root@192.168.80.23:/usr/local/lsws/vhosts/subnetcalculator.app/html/`
+- **Docroot ownership:** per-site user `site-subnetcalc:site-subnetcalc`, dirs `750` / files `640`. A deploy that leaves files owned by `root` (e.g. `tar` extract, `rsync -a` as root) must `chown -R site-subnetcalc:site-subnetcalc` the docroot afterward. (Pre-2026-12 the host used `nobody:nogroup`; it no longer does — do not chown to that.)
 - **CDN:** Cloudflare in front (zone purge required after deploys)
 
 ---
@@ -34,7 +35,7 @@ Production targets:
 2. Check OLS error log: `tail -n 200 /usr/local/lsws/logs/error.log`.
 3. Check PHP error log (path varies by vhost; typically next to OLS logs).
 4. Most common cause: PHP fatal from a missing extension (`gmp`, `pdo_sqlite`) — see R9.
-5. Second-most-common: file ownership wrong after rsync — `chown -R nobody:nogroup /usr/local/lsws/vhosts/subnetcalculator.app/html/`.
+5. Second-most-common: file ownership wrong after rsync — `chown -R site-subnetcalc:site-subnetcalc /usr/local/lsws/vhosts/subnetcalculator.app/html/`.
 6. Restart lsws after fix: `systemctl restart lsws && sleep 3`.
 7. Smoke test from local: `curl -sSI https://subnetcalculator.app/ | head -5`.
 
@@ -160,7 +161,7 @@ Pre-conditions: previous release tarball exists in `releases/`.
    cd /usr/local/lsws/vhosts/subnetcalculator.app/html/
    tar -xzf /path/to/subnet-calculator-X.Y.Z.tar.gz \
        --exclude='./config.php' --exclude='./data/'
-   chown -R nobody:nogroup .
+   chown -R site-subnetcalc:site-subnetcalc .
    ```
 4. `systemctl restart lsws && sleep 3`.
 5. Smoke test (curl version pill).
